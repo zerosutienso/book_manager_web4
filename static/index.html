@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>書籍管理系統</title>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"></noscript>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e0e6ff;
+        }
+
+        .books-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e0e6ff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .search-section {
+            margin-bottom: 25px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .search-group {
+            flex: 1;
+        }
+
+        .books-grid {
+            display: grid;
+            gap: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .book-card {
+            background: linear-gradient(135deg, #f8f9ff, #fff);
+            border: 1px solid #e0e6ff;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .book-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+            border-color: #4CAF50;
+        }
+
+        .book-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .book-author {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .book-excerpt {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            max-height: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .book-meta {
+            font-size: 0.85rem;
+            color: #95a5a6;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .book-actions button {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+        }
+
+        .message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, #f8d7da, #f1b0b7);
+            color: #721c24;
+            border: 1px solid #f1b0b7;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        .edit-form {
+            background: #fff;
+            border: 2px solid #4CAF50;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .edit-form input, .edit-form textarea {
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .button-group {
+                justify-content: center;
+            }
+
+            .search-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .book-actions {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+
+        .no-books {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        .no-books-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .duplicate-warning {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>📚 書籍管理系統</h1>
+                    <p class="subtitle">輕鬆管理您的藏書收藏</p>
+                </div>
+                <div style="text-align: right;">
+                    <div id="user-info" style="margin-bottom: 10px; font-size: 0.9rem; opacity: 0.9;"></div>
+                    <button onclick="logout()" style="padding: 8px 16px; font-size: 0.9rem; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);">
+                        🚪 登出
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2 style="margin-bottom: 25px; color: #2c3e50; font-size: 1.5rem;">新增書籍</h2>
+                <div id="message"></div>
+                
+                <form id="book-form">
+                        <label for="title">書名 *</label>
+                        <input type="text" id="title" name="title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="author">作者 *</label>
+                        <input type="text" id="author" name="author" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="excerpt">書摘</label>
+                        <textarea id="excerpt" name="excerpt" placeholder="請輸入書籍摘要或您的讀書心得..."></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary" id="submit-btn">
+                            ✅ 新增書籍
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="clearForm()">
+                            🔄 清除表單
+                        </button>
+                    </div>
+                    
+                    <div id="duplicate-warning" class="duplicate-warning" style="display: none;">
+                        ⚠️ 檢測到可能重複的書籍資訊，請確認後再提交
+                    </div>
+                </form>
+            </div>
+
+            <div class="books-section">
+                <h2 style="margin-bottom: 25px; color: #2c3e50; font-size: 1.5rem;">書籍列表</h2>
+                
+                <div class="search-section">
+                    <div class="search-group">
+                        <label for="search">搜尋書籍</label>
+                        <input type="text" id="search" placeholder="搜尋書名、作者或書摘...">
+                    </div>
+                    <button type="button" class="btn-secondary" onclick="searchBooks()">
+                        🔍 搜尋
+                    </button>
+                    <button type="button" class="btn-warning" onclick="loadAllBooks()">
+                        📋 顯示全部
+                    </button>
+                </div>
+                
+                <div id="stats" class="stats" style="display: none;">
+                    <span id="book-count">載入中...</span>
+                </div>
+                
+                <div id="books-container" class="books-grid">
+                    <div class="loading">正在載入書籍資料...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let books = [];
+        let isSubmitting = false;
+        let editingBookId = null;
+        let duplicateCheckTimeout;
+
+        // 檢查認證狀態
+        function checkAuth() {
+            console.log('檢查認證狀態...');
+            const token = localStorage.getItem('authToken');
+            const userInfo = localStorage.getItem('userInfo');
+            
+            console.log('當前token:', token);
+            console.log('當前userInfo:', userInfo);
+            
+            if (!token || token.trim() === '') {
+                console.log('未找到認證令牌或token為空，重定向到登入頁面');
+                window.location.href = '/';
+                return false;
+            }
+            
+            console.log('找到有效token，繼續載入頁面');
+            return true;
+        }
+
+        // 處理認證失敗
+        function handleAuthError() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userInfo');
+            alert('登入已過期，請重新登入');
+            window.location.href = '/';
+        }
+
+        // 獲取認證頭
+        function getAuthHeaders() {
+            const token = localStorage.getItem('authToken');
+            console.log('獲取認證頭，使用token:', token);
+            
+            if (!token) {
+                console.error('警告：嘗試獲取認證頭但token不存在');
+            }
+            
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+        }
+
+        // 顯示用戶信息
+        function displayUserInfo() {
+            const userInfo = localStorage.getItem('userInfo');
+            if (userInfo) {
+                try {
+                    const user = JSON.parse(userInfo);
+                    document.getElementById('user-info').textContent = `歡迎，${user.username}`;
+                } catch (e) {
+                    console.error('解析用戶信息失敗:', e);
+                }
+            }
+        }
+
+        // 登出功能
+        async function logout() {
+            if (confirm('確定要登出嗎？')) {
+                try {
+                    // 嘗試通知服務器登出
+                    await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        headers: getAuthHeaders()
+                    });
+                } catch (error) {
+                    console.log('登出請求失敗，但仍會清除本地數據:', error);
+                }
+                
+                // 清除本地數據
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('userInfo');
+                
+                // 重定向到登入頁面
+                window.location.href = '/';
+            }
+        }
+
+        // 頁面載入完成後初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('index.html頁面載入完成');
+            console.log('當前URL:', window.location.href);
+            console.log('localStorage內容:', {
+                authToken: localStorage.getItem('authToken'),
+                userInfo: localStorage.getItem('userInfo')
+            });
+            
+            // 檢查URL參數中是否有token（備用方案）
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlToken = urlParams.get('token');
+            if (urlToken && !localStorage.getItem('authToken')) {
+                console.log('從URL參數中發現token，保存到localStorage');
+                localStorage.setItem('authToken', urlToken);
+            }
+            
+            // 檢查認證狀態
+            if (!checkAuth()) {
+                console.log('認證檢查失敗，停止初始化');
+                return;
+            }
+            
+            console.log('認證檢查通過，開始初始化頁面');
+            
+            // 顯示用戶信息
+            displayUserInfo();
+            
+            loadAllBooks();
+            
+            // 表單提交事件
+            document.getElementById('book-form').addEventListener('submit', handleSubmit);
+            
+            // 即時重複檢查
+            ['title', 'author', 'excerpt'].forEach(field => {
+                document.getElementById(field).addEventListener('input', debounceCheckDuplicate);
+            });
+            
+            // 搜尋框回車事件
+            document.getElementById('search').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchBooks();
+                }
+            });
+        });
+
+        function debounceCheckDuplicate() {
+            clearTimeout(duplicateCheckTimeout);
+            duplicateCheckTimeout = setTimeout(checkForDuplicates, 500);
+        }
+
+        function checkForDuplicates() {
+            const title = document.getElementById('title').value.trim();
+            const author = document.getElementById('author').value.trim();
+            const warning = document.getElementById('duplicate-warning');
+            
+            if (title && author) {
+                const isDuplicate = books.some(book => 
+                    book.title.toLowerCase() === title.toLowerCase() && 
+                    book.author.toLowerCase() === author.toLowerCase()
+                );
+                
+                warning.style.display = isDuplicate ? 'block' : 'none';
+            } else {
+                warning.style.display = 'none';
+            }
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            
+            if (isSubmitting) return;
+            
+            const submitBtn = document.getElementById('submit-btn');
+            const originalText = submitBtn.textContent;
+            
+            try {
+                isSubmitting = true;
+                submitBtn.disabled = true;
+                submitBtn.textContent = '提交中...';
+                
+                const formData = new FormData(e.target);
+                const bookData = {
+                    title: formData.get('title').trim(),
+                    author: formData.get('author').trim(),
+                    excerpt: formData.get('excerpt').trim()
+                };
+
+                // 驗證必填欄位
+                if (!bookData.title || !bookData.author) {
+                    showMessage('請填寫書名和作者', 'error');
+                    return;
+                }
+
+                const response = await fetch('/api/books', {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(bookData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    clearForm();
+                    loadAllBooks();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+                
+            } catch (error) {
+                console.error('提交失敗:', error);
+                showMessage('提交失敗：' + error.message, 'error');
+            } finally {
+                isSubmitting = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        }
+
+        async function loadAllBooks() {
+            try {
+                showBooksLoading();
+                const response = await fetch('/api/books', {
+                    headers: getAuthHeaders()
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    books = result.data || [];
+                    displayBooks(books);
+                    updateStats(books.length);
+                } else {
+                    if (result.message && result.message.includes('認證') || result.message.includes('令牌')) {
+                        handleAuthError();
+                        return;
+                    }
+                    showMessage('載入書籍失敗：' + result.message, 'error');
+                    displayBooks([]);
+                }
+            } catch (error) {
+                console.error('載入書籍失敗:', error);
+                showMessage('載入書籍失敗：' + error.message, 'error');
+                displayBooks([]);
+            }
+        }
+
+        async function searchBooks() {
+            const query = document.getElementById('search').value.trim();
+            
+            try {
+                showBooksLoading();
+                const url = query ? `/api/books?query=${encodeURIComponent(query)}` : '/api/books';
+                const response = await fetch(url, {
+                    headers: getAuthHeaders()
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    const searchResults = result.data || [];
+                    displayBooks(searchResults);
+                    updateStats(searchResults.length, query);
+                } else {
+                    showMessage('搜尋失敗：' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('搜尋失敗:', error);
+                showMessage('搜尋失敗：' + error.message, 'error');
+            }
+        }
+
+        async function deleteBook(id, title) {
+            if (!confirm(`確定要刪除書籍「${title}」嗎？`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/books', {
+                    method: 'DELETE',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ id })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    loadAllBooks();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('刪除失敗:', error);
+                showMessage('刪除失敗：' + error.message, 'error');
+            }
+        }
+
+        function startEdit(book) {
+            editingBookId = book.id;
+            
+            // 隱藏其他編輯表單
+            document.querySelectorAll('.edit-form').forEach(form => form.remove());
+            
+            const bookCard = document.querySelector(`[data-book-id="${book.id}"]`);
+            const editForm = createEditForm(book);
+            bookCard.appendChild(editForm);
+            
+            // 聚焦到第一個輸入框
+            editForm.querySelector('input').focus();
+        }
+
+        function createEditForm(book) {
+            const form = document.createElement('div');
+            form.className = 'edit-form';
+            form.innerHTML = `
+                <h4 style="margin-bottom: 15px; color: #2c3e50;">編輯書籍</h4>
+                <input type="text" id="edit-title-${book.id}" value="${escapeHtml(book.title)}" placeholder="書名">
+                <input type="text" id="edit-author-${book.id}" value="${escapeHtml(book.author)}" placeholder="作者">
+                <textarea id="edit-excerpt-${book.id}" placeholder="書摘">${escapeHtml(book.excerpt)}</textarea>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="saveEdit('${book.id}')">💾 保存</button>
+                    <button class="btn-secondary" onclick="cancelEdit()">❌ 取消</button>
+                </div>
+            `;
+            return form;
+        }
+
+        async function saveEdit(id) {
+            try {
+                const title = document.getElementById(`edit-title-${id}`).value.trim();
+                const author = document.getElementById(`edit-author-${id}`).value.trim();
+                const excerpt = document.getElementById(`edit-excerpt-${id}`).value.trim();
+
+                if (!title || !author) {
+                    showMessage('書名和作者不能為空', 'error');
+                    return;
+                }
+
+                const updateData = { id };
+                if (title) updateData.title = title;
+                if (author) updateData.author = author;
+                if (excerpt) updateData.excerpt = excerpt;
+
+                const response = await fetch('/api/books', {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(updateData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    cancelEdit();
+                    loadAllBooks();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('更新失敗:', error);
+                showMessage('更新失敗：' + error.message, 'error');
+            }
+        }
+
+        function cancelEdit() {
+            editingBookId = null;
+            document.querySelectorAll('.edit-form').forEach(form => form.remove());
+        }
+
+        function displayBooks(bookList) {
+            const container = document.getElementById('books-container');
+            
+            if (bookList.length === 0) {
+                container.innerHTML = `
+                    <div class="no-books">
+                        <div class="no-books-icon">📚</div>
+                        <h3>暫無書籍記錄</h3>
+                        <p>開始新增您的第一本書吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = bookList.map(book => `
+                <div class="book-card" data-book-id="${book.id}">
+                    <div class="book-title">${escapeHtml(book.title)}</div>
+                    <div class="book-author">作者：${escapeHtml(book.author)}</div>
+                    <div class="book-excerpt">${escapeHtml(book.excerpt || '暫無書摘')}</div>
+                    <div class="book-meta">
+                        建立時間：${formatDateTime(book.created_at)}
+                        ${book.updated_at !== book.created_at ? `<br>更新時間：${formatDateTime(book.updated_at)}` : ''}
+                    </div>
+                    <div class="book-actions">
+                        <button class="btn-warning" onclick="startEdit(${JSON.stringify(book).replace(/"/g, '&quot;')})">
+                            ✏️ 編輯
+                        </button>
+                        <button class="btn-danger" onclick="deleteBook('${book.id}', '${escapeHtml(book.title)}')">
+                            🗑️ 刪除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showBooksLoading() {
+            document.getElementById('books-container').innerHTML = '<div class="loading">正在載入書籍資料...</div>';
+        }
+
+        function updateStats(count, query = '') {
+            const stats = document.getElementById('stats');
+            const countElement = document.getElementById('book-count');
+            
+            if (query) {
+                countElement.textContent = `搜尋「${query}」找到 ${count} 本書籍`;
+            } else {
+                countElement.textContent = `共有 ${count} 本書籍`;
+            }
+            
+            stats.style.display = 'block';
+        }
+
+        function clearForm() {
+            document.getElementById('book-form').reset();
+            document.getElementById('duplicate-warning').style.display = 'none';
+            clearMessage();
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${escapeHtml(message)}</div>`;
+            setTimeout(clearMessage, 5000);
+        }
+
+        function clearMessage() {
+            document.getElementById('message').innerHTML = '';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-TW', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // 鍵盤快捷鍵
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('search').focus();
+            } else if (e.key === 'Escape') {
+                if (editingBookId) {
+                    cancelEdit();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+                        <label for="title">書名 *</label>
+                        <input type="text" id="title" name="title" required>
+                    </div>
+                    
+                    <div class="form-group">
